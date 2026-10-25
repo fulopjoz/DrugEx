@@ -56,6 +56,27 @@ zero. The effect matches v3's +0.0258 to within noise, using a tenth of the
 evaluation samples and none of the gating apparatus — so the plain tutorial,
 minimally adapted, is enough to demonstrate the method.
 
+### `egcg_final.ipynb` ← **the best configuration**
+
+Every parameter set from a measurement on this system, plus two corrections the
+earlier runs lacked: the SA reward is capped (`ClippedScore`, flat below raw SA
+3.0) so shrinking stops paying, and `epsilon` is exposed for sweeping.
+
+Swept ε ∈ {0.1, 0.2, 0.4} (jobs 14061–14063). **ε = 0.1 wins, monotonically:**
+
+| | before | **ε=0.1** | ε=0.2 | ε=0.4 |
+|---|---|---|---|---|
+| Median TanimotoCombo | 0.638 | **0.781** (+0.1425) | 0.700 | 0.674 |
+| Enrichment @0.85 | — | **19.4×** | 3.9× | 1.4× |
+| Uniqueness | 1.000 | 0.982 | 1.000 | 0.999 |
+| Median heavy atoms | 27 | **29** ↑ | 27 | 26 |
+
+5.5× v3's shape gain, diversity intact, and molecules now grow *toward* EGCG's
+size instead of away from it. No winner's curse: top molecules re-scored with a
+different conformer seed and 60 conformers do not lose score.
+
+Run: `qsub -v EGCG_EPSILON=0.1 submit_final.sh`
+
 ### `egcg_rl.ipynb` — the instrumented version
 
 Same experiment with the measurement apparatus that produced the evidence

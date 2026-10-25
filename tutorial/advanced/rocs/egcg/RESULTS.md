@@ -553,3 +553,85 @@ this workload wastes 174 of them.
 Practical guidance: **16–32 cores is sufficient; 64 is generous; 190 is
 waste.** (`nproc` reported 1 inside the job — a cgroup reporting quirk on this
 cluster, not a real limit; trust `qstat -xf` and the CPU-time ratio instead.)
+
+
+---
+
+## Final configuration + epsilon sweep (jobs 14061–14063, 2026-10-24/25)
+
+Three arms, identical except `epsilon`, same seed, 50 x 500, 1,000 molecules
+per arm, exit 0, zero cell errors. Two changes from v3: the SA modifier is
+`ClippedScore` (flat below raw SA 3.0) and epsilon is swept.
+
+| Quantity | before | ε=0.1 | ε=0.2 | ε=0.4 |
+|---|---|---|---|---|
+| Median TanimotoCombo | 0.638 | **0.781** | 0.700 | 0.674 |
+| Δ median | — | **+0.1425** | +0.0619 | +0.0359 |
+| 95% CI | — | **[+0.132,+0.152]** | [+0.053,+0.071] | [+0.027,+0.045] |
+| p90 | 0.742 | **0.877** | 0.811 | 0.779 |
+| `desired_ratio` | 0.125 | **0.668** | 0.368 | 0.239 |
+| Uniqueness (of valid) | 1.000 | **0.982** | 1.000 | 0.999 |
+| Validity | 0.946 | 0.948 | 0.951 | 0.946 |
+| Fraction of ceiling | 0.507 | **0.620** | 0.556 | 0.535 |
+| **Median heavy atoms** | 27 | **29** | 27 | 26 |
+| **Median MW** | 387.6 | **403.9** | 377.8 | 370.4 |
+
+Enrichment, unique hits per raw sample drawn:
+
+| cut | ε=0.1 | ε=0.2 | ε=0.4 |
+|---|---|---|---|
+| ≥0.75 | **7.7×** | 3.6× | 2.0× |
+| ≥0.80 | **11.9×** | 3.7× | 1.6× |
+| ≥0.85 | **19.4×** | 3.9× | 1.4× |
+| ≥0.90 | ∞ (baseline had 0 hits) | ∞ | ∞ |
+
+### ε = 0.1 is the best of the three, and the ordering is monotonic
+
+Shape gain falls as epsilon rises: +0.1425 → +0.0619 → +0.0359. More tokens
+drawn from the frozen prior means a weaker policy-gradient signal.
+
+**The diversity trade-off I predicted did not appear.** Uniqueness stayed
+≥0.98 in *every* arm, with no ordering by epsilon. Within this range lower
+epsilon is therefore strictly better — faster learning at no measurable
+diversity cost. Whether ε below 0.1 is better again is untested; it is the
+obvious next question, and ε=0 (no exploration) is known to collapse from v2,
+so the optimum lies somewhere in (0, 0.1].
+
+### The SA cap reversed the size drift
+
+This was the one deliberate change, and it worked. Median heavy atoms went
+**up** 27 → 29 and MW **up** 387.6 → 403.9 at ε=0.1, *toward* EGCG's 33 and
+458 — against v1/v2/v3 where molecules shrank away from it (v3: 27 → 20,
+384 → 266). Median raw SAscore rose slightly (2.66 → 2.72) rather than being
+driven down, which is exactly what a flat-below-3.0 reward should produce.
+
+Approximate attribution, since the two changes are not perfectly separable:
+the ε=0.2 arm shares v3's epsilon but has the new SA cap, and roughly doubles
+v3's effect (+0.0619 vs +0.0258); dropping epsilon 0.2 → 0.1 roughly doubles
+it again (+0.1425). Budgets differ (50×500 / n=1,000 here vs 60×512 /
+n=10,000 in v3), so treat this as indicative rather than a clean decomposition.
+
+### No winner's curse
+
+Top-20 and random-20 unique molecules re-scored with a **different conformer
+seed and double the conformers** (60):
+
+| arm | top: original → rescored | random: original → rescored |
+|---|---|---|
+| ε=0.1 | 0.934 → 0.938 | 0.780 → 0.780 |
+| ε=0.2 | 0.894 → 0.898 | 0.640 → 0.670 |
+| ε=0.4 | 0.854 → 0.854 | 0.696 → 0.696 |
+
+The top scores do **not** shrink under independent re-scoring, so they are
+properties of the molecules rather than conformer-sampling luck. This was the
+check the review proposed and it passes cleanly.
+
+### Verdict
+
+`egcg_final.ipynb` at **ε = 0.1** is the best configuration found: a +0.1425
+median shift (5.5× v3's), 19.4× enrichment at the 0.85 cut, diversity and
+validity intact, molecules growing toward the reference size rather than away
+from it, and no winner's curse.
+
+Still single-seed, still one reference conformer, and colour remains the weak
+channel. Those limits are unchanged.

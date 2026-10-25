@@ -1,0 +1,91 @@
+{
+  "arm": "eps0.2",
+  "epsilon": 0.2,
+  "seed": 42,
+  "rl_epochs": 50,
+  "rl_n_samples": 500,
+  "max_conformers": 30,
+  "max_isomers": 4,
+  "max_heavy_atoms": 45,
+  "max_rotatable_bonds": 15,
+  "sa_modifier": "ClippedScore(lower_x=5, upper_x=3)",
+  "raw_sa_cutoff": 4.5,
+  "sa_threshold": 0.25,
+  "rocs_threshold": 0.724566780019847,
+  "percentile": 85.0,
+  "self_score_ceiling": 1.2597,
+  "colour_typing": "default",
+  "prior_fingerprint": "4b78534717bae283c094ac997733269d2f26f2ee871dd8d5bd5691cf18dfd7aa",
+  "rl_minutes": 902.209656182925,
+  "commit": "b06ee1afe863aa0b4effecc28d8ff9a98a88f497",
+  "metrics": {
+    "before": {
+      "validity": 0.946,
+      "uniqueness_of_valid": 1.0,
+      "unique_per_sample": 0.946,
+      "desired_ratio": 0.125,
+      "unique_desired_per_sample": 0.125,
+      "median_combo": 0.6384014506181057,
+      "p90_combo": 0.7415755235631041,
+      "p99_combo": 0.8500113636067221,
+      "max_combo": 0.8934740033396454,
+      "frac_of_ceiling": 0.5067884818751335,
+      "median_SA_raw": 2.66125024679891,
+      "median_heavy": 27.0,
+      "median_MW": 387.64200000000017
+    },
+    "after": {
+      "validity": 0.951,
+      "uniqueness_of_valid": 1.0,
+      "unique_per_sample": 0.951,
+      "desired_ratio": 0.368,
+      "unique_desired_per_sample": 0.368,
+      "median_combo": 0.7003117639738384,
+      "p90_combo": 0.8111308885278627,
+      "p99_combo": 0.8943692505544312,
+      "max_combo": 1.0487589210530384,
+      "frac_of_ceiling": 0.5559353528410244,
+      "median_SA_raw": 2.7361389983577435,
+      "median_heavy": 27.0,
+      "median_MW": 377.79600000000005
+    }
+  },
+  "enrichment": [
+    {
+      "cut": 0.75,
+      "pretrained_%": 7.5,
+      "RL_%": 27.1,
+      "enrichment": 3.6133333333333337,
+      "scorings_per_hit_pretrained": 13.333333333333334,
+      "scorings_per_hit_RL": 3.6900369003690034,
+      "break_even_hits": 2592.474489795918
+    },
+    {
+      "cut": 0.8,
+      "pretrained_%": 3.2,
+      "RL_%": 11.799999999999999,
+      "enrichment": 3.6874999999999996,
+      "scorings_per_hit_pretrained": 31.25,
+      "scorings_per_hit_RL": 8.474576271186441,
+      "break_even_hits": 1097.6744186046512
+    },
+    {
+      "cut": 0.85,
+      "pretrained_%": 1.0,
+      "RL_%": 3.9,
+      "enrichment": 3.9,
+      "scorings_per_hit_pretrained": 100.0,
+      "scorings_per_hit_RL": 25.641025641025642,
+      "break_even_hits": 336.2068965517241
+    },
+    {
+      "cut": 0.9,
+      "pretrained_%": 0.0,
+      "RL_%": 0.8999999999999999,
+      "enrichment": Infinity,
+      "scorings_per_hit_pretrained": Infinity,
+      "scorings_per_hit_RL": 111.11111111111111,
+      "break_even_hits": 0.0
+    }
+  ]
+}

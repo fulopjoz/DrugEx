@@ -34,3 +34,13 @@ minimal_out/*
 !minimal_out/*_raw.csv.gz
 !minimal_out/*_fit.tsv
 !minimal_out/*.png
+
+final_out/*/*
+!final_out/*/comparison.csv
+!final_out/*/enrichment.csv
+!final_out/*/provenance.json
+!final_out/*/holdout_rescore.csv
+!final_out/*/*_fit.tsv
+!final_out/*/*_raw.csv.gz
+!final_out/*/executed_*.ipynb
+!final_out/*/*.png
